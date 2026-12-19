@@ -19,7 +19,7 @@ export class AmqpReply {
       this.channel.sendToQueue(
         msg.properties.replyTo,
         Buffer.from(JSON.stringify(replyData)),
-        { correlationId: msg.properties.correlationId }
+        { correlationId: msg.properties.correlationId },
       );
       this.channel.ack(msg);
     });

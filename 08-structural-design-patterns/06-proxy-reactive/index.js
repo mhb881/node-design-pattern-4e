@@ -19,7 +19,7 @@ const obsInvoice = createObservable(
   ({ prop, prev, curr }) => {
     total = calculateTotal(invoice);
     console.log(`TOTAL: ${total} (${prop} changed: ${prev} -> ${curr})`);
-  }
+  },
 );
 
 // (3)

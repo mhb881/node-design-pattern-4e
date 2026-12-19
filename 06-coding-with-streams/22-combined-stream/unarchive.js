@@ -18,5 +18,5 @@ pipeline(
       process.exit(1);
     }
     console.log(`${destination} created`);
-  }
+  },
 );

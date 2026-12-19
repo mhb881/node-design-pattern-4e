@@ -16,7 +16,7 @@ export class LimitedConcurrentStream extends Transform {
       chunk,
       enc,
       this.push.bind(this),
-      this._onComplete.bind(this)
+      this._onComplete.bind(this),
     );
 
     if (maybePromise && typeof maybePromise.then === "function") {

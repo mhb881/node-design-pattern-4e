@@ -11,7 +11,7 @@ if (cluster.isPrimary) {
   cluster.on("exit", (worker, code) => {
     if (code !== 0 && !worker.exitedAfterDisconnect) {
       console.log(
-        `Worker ${worker.process.pid} crashed. Starting a new worker`
+        `Worker ${worker.process.pid} crashed. Starting a new worker`,
       );
       cluster.fork();
     }
@@ -23,7 +23,7 @@ if (cluster.isPrimary) {
         throw new Error(`Ooops... ${process.pid} crashed!`);
       }
     },
-    Math.ceil(Math.random() * 3) * 1000
+    Math.ceil(Math.random() * 3) * 1000,
   );
   const server = createServer((_req, res) => {
     // simulates CPU intensive work

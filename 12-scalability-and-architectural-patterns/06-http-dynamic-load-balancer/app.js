@@ -25,7 +25,7 @@ async function registerService() {
   });
 
   console.log(
-    `${serviceType} registered as ${serviceId} on ${address}:${port}`
+    `${serviceType} registered as ${serviceId} on ${address}:${port}`,
   );
 }
 

@@ -4,7 +4,7 @@ export async function getActiveVouchers(db, userId) {
        WHERE userId = ? AND 
        balance > 0 AND
        expiresAt > strftime('%FT%T:%fZ', 'now')`,
-    [userId]
+    [userId],
   );
 
   return vouchers;

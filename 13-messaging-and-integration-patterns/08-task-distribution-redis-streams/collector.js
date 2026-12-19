@@ -9,7 +9,7 @@ while (true) {
     "0",
     "STREAMS",
     "results_stream",
-    lastRecordId
+    lastRecordId,
   );
   for (const [, logs] of data) {
     for (const [recordId, [, message]] of logs) {

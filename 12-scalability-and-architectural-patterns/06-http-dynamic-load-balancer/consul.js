@@ -27,7 +27,7 @@ export class ConsulClient {
     if (!response.ok) {
       const responseText = await response.text(); // Read the response body to get more details
       throw new Error(
-        `Failed to register service: ${response.statusText}\n${responseText}`
+        `Failed to register service: ${response.statusText}\n${responseText}`,
       );
     }
   }
@@ -39,7 +39,7 @@ export class ConsulClient {
     if (!response.ok) {
       const responseText = await response.text();
       throw new Error(
-        `Failed to deregister service: ${response.statusText}\n${responseText}`
+        `Failed to deregister service: ${response.statusText}\n${responseText}`,
       );
     }
   }
@@ -51,7 +51,7 @@ export class ConsulClient {
     if (!response.ok) {
       const responseText = await response.text();
       throw new Error(
-        `Failed to get all services: ${response.statusText}\n${responseText}`
+        `Failed to get all services: ${response.statusText}\n${responseText}`,
       );
     }
 

@@ -23,7 +23,7 @@ wss.on("connection", async (client) => {
       JSON.stringify({
         text: msg.toString(),
         timestamp: Date.now(),
-      })
+      }),
     );
   });
 
@@ -50,7 +50,7 @@ async function processStreamMessages() {
       "0",
       "STREAMS",
       "chat_stream",
-      lastRecordId
+      lastRecordId,
     );
     for (const [recordId, [, message]] of records) {
       console.log(`Message from stream: ${message}`);

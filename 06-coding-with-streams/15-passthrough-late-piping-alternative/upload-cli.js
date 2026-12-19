@@ -18,5 +18,5 @@ pipeline(
     }
 
     console.log("File uploaded");
-  }
+  },
 );

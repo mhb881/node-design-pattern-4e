@@ -6,7 +6,7 @@ export function* generateTasks(searchHash, alphabet, maxWordLength, batchSize) {
     nVariations += alphabetLength ** n;
   }
   console.log(
-    `Finding the hashsum source string over ${nVariations} possible variations`
+    `Finding the hashsum source string over ${nVariations} possible variations`,
   );
 
   let batchStart = 1n;

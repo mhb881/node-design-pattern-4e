@@ -40,6 +40,6 @@ findRegexInstance
   .addFile(new URL("fileB.json", import.meta.url))
   .find()
   .on("found", (file, match) =>
-    console.log(`Matched "${match}" in file ${file}`)
+    console.log(`Matched "${match}" in file ${file}`),
   )
   .on("error", (err) => console.error(`Error emitted ${err.message}`));

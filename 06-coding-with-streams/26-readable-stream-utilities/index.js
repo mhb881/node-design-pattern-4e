@@ -5,7 +5,7 @@ import { createGunzip } from "node:zlib";
 
 const uncompressedData = compose(
   createReadStream("data.csv.gz"),
-  createGunzip()
+  createGunzip(),
 );
 const byLine = Readable.from(createInterface({ input: uncompressedData }));
 

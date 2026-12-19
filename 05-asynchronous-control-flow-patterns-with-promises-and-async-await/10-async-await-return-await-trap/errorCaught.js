@@ -15,5 +15,5 @@ async function errorCaught() {
 }
 
 errorCaught().catch((err) =>
-  console.error(`Error caught by the caller: ${err.message}`)
+  console.error(`Error caught by the caller: ${err.message}`),
 );

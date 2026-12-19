@@ -21,7 +21,7 @@ export class AmqpRequest {
           handler(JSON.parse(msg.content.toString()));
         }
       },
-      { noAck: true }
+      { noAck: true },
     );
   }
 

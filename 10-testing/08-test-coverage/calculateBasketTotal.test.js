@@ -33,7 +33,7 @@ test("Calculates basket total", { concurrency: true }, (t) => {
       equal(
         result,
         expectedTotal,
-        `Expected total to be ${expectedTotal}, but got ${result}`
+        `Expected total to be ${expectedTotal}, but got ${result}`,
       );
     });
   }

@@ -37,9 +37,9 @@ download(
       return console.error(`Download failed: ${err.message}`);
     }
     console.log("Download completed", data);
-  }
+  },
 ).on("progress", (downloaded, total) => {
   console.log(
-    `${downloaded}/${total} (${((downloaded / total) * 100).toFixed(2)}%)`
+    `${downloaded}/${total} (${((downloaded / total) * 100).toFixed(2)}%)`,
   );
 });

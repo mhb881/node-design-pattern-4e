@@ -24,7 +24,7 @@ const server = createServer(async (req, res) => {
   try {
     const services = await consulClient.getAllServices();
     const servers = Object.values(services).filter((service) =>
-      service.Tags.includes(route.service)
+      service.Tags.includes(route.service),
     );
 
     if (servers.length > 0) {

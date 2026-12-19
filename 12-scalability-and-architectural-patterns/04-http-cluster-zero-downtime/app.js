@@ -12,7 +12,7 @@ if (cluster.isPrimary) {
   cluster.on("exit", (worker, code) => {
     if (code !== 0 && !worker.exitedAfterDisconnect) {
       console.log(
-        `Worker ${worker.process.pid} crashed. Starting a new worker`
+        `Worker ${worker.process.pid} crashed. Starting a new worker`,
       );
       cluster.fork();
     }

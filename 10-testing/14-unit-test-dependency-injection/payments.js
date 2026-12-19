@@ -4,7 +4,7 @@ export async function canPayWithVouchers(db, userId, amount) {
        WHERE user_id = ? AND 
        balance > 0 AND
        expiresAt > NOW()`,
-    [userId]
+    [userId],
   );
 
   const availableBalance = vouchers.reduce((acc, v) => acc + v.balance, 0);

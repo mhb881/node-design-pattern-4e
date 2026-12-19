@@ -22,7 +22,7 @@ const { values: args } = parseArgs({
 
 if (!(args.http && args.pub && args.sub)) {
   console.error(
-    "Usage: node index.js --http <port> --pub <port> --sub <port1> [--sub <port2> ...]"
+    "Usage: node index.js --http <port> --pub <port> --sub <port1> [--sub <port2> ...]",
   );
   process.exit(1);
 }

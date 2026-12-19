@@ -15,7 +15,7 @@ export class OfflineState {
     };
 
     console.log(
-      `Trying to connect (${this.failsafeSocket.queue.length} queued messages)`
+      `Trying to connect (${this.failsafeSocket.queue.length} queued messages)`,
     );
     this.failsafeSocket.socket = createConnection(
       this.failsafeSocket.options,
@@ -23,7 +23,7 @@ export class OfflineState {
         console.log("Connection established");
         this.failsafeSocket.socket.removeListener("error", retry);
         this.failsafeSocket.changeState("online");
-      }
+      },
     );
     this.failsafeSocket.socket.once("error", retry);
   }

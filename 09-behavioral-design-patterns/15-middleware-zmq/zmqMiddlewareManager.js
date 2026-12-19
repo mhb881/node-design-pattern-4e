@@ -13,7 +13,7 @@ export class ZmqMiddlewareManager {
       await this.#executeMiddleware(this.#inboundMiddleware, message).catch(
         (err) => {
           console.error("Error while processing the message", err);
-        }
+        },
       );
     }
   }
@@ -21,7 +21,7 @@ export class ZmqMiddlewareManager {
   async send(message) {
     const finalMessage = await this.#executeMiddleware(
       this.#outboundMiddleware,
-      message
+      message,
     );
     return this.#socket.send(finalMessage);
   }

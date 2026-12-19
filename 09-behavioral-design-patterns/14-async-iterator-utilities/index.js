@@ -23,7 +23,7 @@ const stats = await Readable.from(checkUrls)
       }
       return acc;
     },
-    { up: 0, down: 0 }
+    { up: 0, down: 0 },
   );
 
 console.log(stats);

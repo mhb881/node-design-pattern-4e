@@ -10,7 +10,7 @@ export function createFsAdapter(db) {
 
       if (typeof value === "undefined") {
         const e = new Error(
-          `ENOENT: no such file or directory, open '${filename}'`
+          `ENOENT: no such file or directory, open '${filename}'`,
         );
         e.code = "ENOENT";
         e.errno = 34;

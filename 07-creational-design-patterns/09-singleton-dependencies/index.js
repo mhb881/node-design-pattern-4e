@@ -6,7 +6,7 @@ const posts = await blog.getAllPosts();
 if (posts.length === 0) {
   console.log(
     "No post available. Run `node import-posts.js`" +
-      " to load some sample posts"
+      " to load some sample posts",
   );
 }
 

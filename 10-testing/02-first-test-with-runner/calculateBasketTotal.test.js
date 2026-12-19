@@ -16,7 +16,7 @@ test("Calculates basket total", () => {
   equal(
     result,
     expectedTotal,
-    `Expected total to be ${expectedTotal}, but got ${result}`
+    `Expected total to be ${expectedTotal}, but got ${result}`,
   );
 });
 
@@ -31,6 +31,6 @@ test("Calculates basket total with no items", () => {
   equal(
     result,
     expectedTotal,
-    `Expected total to be ${expectedTotal}, but got ${result}`
+    `Expected total to be ${expectedTotal}, but got ${result}`,
   );
 });

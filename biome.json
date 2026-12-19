@@ -72,7 +72,7 @@
       "quoteProperties": "asNeeded",
       "quoteStyle": "double",
       "arrowParentheses": "always",
-      "trailingCommas": "es5",
+      "trailingCommas": "all",
       "bracketSpacing": true,
       "bracketSameLine": true
     }

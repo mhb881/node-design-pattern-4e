@@ -16,6 +16,6 @@ createServer(async (req, res) => {
     JSON.stringify({
       product,
       sum,
-    })
+    }),
   );
 }).listen(8000, () => console.log("Server started"));

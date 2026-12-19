@@ -20,7 +20,7 @@ export function totalSales(product) {
     (err) => {
       cache.delete(product);
       throw err;
-    }
+    },
   );
 
   return resultPromise;

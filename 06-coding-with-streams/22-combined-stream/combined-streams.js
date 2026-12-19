@@ -10,7 +10,7 @@ export function createCompressAndEncrypt(password, iv) {
   const key = createKey(password);
   const combinedStream = compose(
     createGzip(),
-    createCipheriv("aes192", key, iv)
+    createCipheriv("aes192", key, iv),
   );
   combinedStream.iv = iv;
 

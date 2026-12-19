@@ -24,6 +24,6 @@ export function processTask(task) {
     last = string;
   }
   console.log(
-    `Processed ${first}..${last} (${task.batchStart}..${task.batchEnd})`
+    `Processed ${first}..${last} (${task.batchStart}..${task.batchEnd})`,
   );
 }

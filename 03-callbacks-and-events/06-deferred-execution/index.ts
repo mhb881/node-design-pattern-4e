@@ -10,7 +10,7 @@ const cache = new Map<string | URL, unknown>();
 
 function consistentReadAsync(
   filename: string | URL,
-  callback: (arg: unknown) => void
+  callback: (arg: unknown) => void,
 ) {
   if (cache.has(filename)) {
     // deferred callback invocation

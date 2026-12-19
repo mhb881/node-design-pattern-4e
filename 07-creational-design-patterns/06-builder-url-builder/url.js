@@ -7,7 +7,7 @@ export class Url {
     port,
     pathname,
     search,
-    hash
+    hash,
   ) {
     this.protocol = protocol;
     this.username = username;

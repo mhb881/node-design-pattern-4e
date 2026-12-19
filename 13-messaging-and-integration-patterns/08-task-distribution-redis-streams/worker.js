@@ -14,7 +14,7 @@ const [[, records]] = await redisClient.xreadgroup(
   consumerName,
   "STREAMS",
   "tasks_stream",
-  "0"
+  "0",
 );
 for (const [recordId, [, rawTask]] of records) {
   await processAndAck(recordId, rawTask);
@@ -31,7 +31,7 @@ while (true) {
     "1",
     "STREAMS",
     "tasks_stream",
-    ">"
+    ">",
   );
   for (const [recordId, [, rawTask]] of records) {
     await processAndAck(recordId, rawTask);

@@ -24,7 +24,7 @@ const checkUrls = new LimitedConcurrentStream(
       push(`${url} is down: ${err}\n`);
     }
     done();
-  }
+  },
 );
 const outputFile = createWriteStream("results.txt");
 

@@ -14,7 +14,7 @@ export class ConcurrentStream extends Transform {
       chunk,
       enc,
       this.push.bind(this),
-      this._onComplete.bind(this)
+      this._onComplete.bind(this),
     );
     done();
   }

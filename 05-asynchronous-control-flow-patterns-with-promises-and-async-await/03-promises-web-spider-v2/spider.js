@@ -44,7 +44,7 @@ export function spider(url, maxDepth) {
       }
 
       return readFile(filename, "utf8").then((fileContent) =>
-        spiderLinks(url, fileContent, maxDepth)
+        spiderLinks(url, fileContent, maxDepth),
       );
     }
 

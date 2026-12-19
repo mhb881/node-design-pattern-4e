@@ -13,7 +13,7 @@ function readJsonThrows(filename, callback) {
 // by a try/catch statement
 try {
   readJsonThrows(new URL("invalid_json.json", import.meta.url), (err) =>
-    console.error(err)
+    console.error(err),
   );
 } catch (_err) {
   console.log("This will NOT catch the JSON parsing exception");
@@ -22,7 +22,7 @@ try {
 // Our last chance to intercept any uncaught error
 process.on("uncaughtException", (err) => {
   console.error(
-    `This will catch at last the JSON parsing exception: ${err.message}`
+    `This will catch at last the JSON parsing exception: ${err.message}`,
   );
   // Terminates the application with 1 (error) as exit code.
   // Without the following line, the application would continue

@@ -30,7 +30,7 @@ test("A user can sign up and book an event", async ({ page }) => {
 
   // get the value of the current available capacity
   const availableCapacity = Number.parseInt(
-    (await page.getByTestId("available-capacity").textContent()) as string
+    (await page.getByTestId("available-capacity").textContent()) as string,
   );
 
   await page.getByRole("button", { name: "Reserve your spot" }).click();
@@ -47,17 +47,17 @@ test("A user can sign up and book an event", async ({ page }) => {
 
   // check that the count of spots available went down
   const newAvailableCapacity = Number.parseInt(
-    (await page.getByTestId("available-capacity").textContent()) as string
+    (await page.getByTestId("available-capacity").textContent()) as string,
   );
   expect(newAvailableCapacity).toBeLessThan(availableCapacity);
 
   await page.getByRole("link", { name: "My Reservations" }).click();
 
   await expect(
-    page.getByRole("heading", { name: "My Reservations" })
+    page.getByRole("heading", { name: "My Reservations" }),
   ).toBeVisible();
 
   expect(
-    await page.getByRole("heading", { name: "Marathon City Run" })
+    await page.getByRole("heading", { name: "Marathon City Run" }),
   ).toBeVisible();
 });

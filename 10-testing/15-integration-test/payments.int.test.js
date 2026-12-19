@@ -8,7 +8,7 @@ function addTestUser(db, id, name) {
   return db.query(
     `INSERT INTO users (id, name)
        VALUES (?, ?)`,
-    [id, name]
+    [id, name],
   );
 }
 
@@ -22,7 +22,7 @@ async function addTestVoucher(db, id, userId, balance, expiresAt) {
   await db.query(
     `INSERT INTO vouchers (id, userId, balance, expiresAt)
         VALUES (?, ?, ?, ?)`,
-    [record.id, record.userId, record.balance, record.expiresAt]
+    [record.id, record.userId, record.balance, record.expiresAt],
   );
   return record;
 }
@@ -43,7 +43,7 @@ suite("activeVouchers", { concurrency: true, timeout: 500 }, () => {
       "voucher4",
       "user1",
       10,
-      new Date(Date.now() - 1000).toISOString()
+      new Date(Date.now() - 1000).toISOString(),
     );
     // different user
     await addTestVoucher(db, "voucher5", "user2", 10);

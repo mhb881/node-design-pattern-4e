@@ -14,5 +14,5 @@ await pipeline(
   createGunzip(),
   uppercasify,
   createGzip(),
-  process.stdout
+  process.stdout,
 );

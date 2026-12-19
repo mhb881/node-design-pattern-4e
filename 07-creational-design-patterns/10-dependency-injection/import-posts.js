@@ -34,7 +34,7 @@ await blog.initialize();
 
 await Promise.all(
   posts.map((post) =>
-    blog.createPost(post.id, post.title, post.content, post.created_at)
-  )
+    blog.createPost(post.id, post.title, post.content, post.created_at),
+  ),
 );
 console.log("All posts imported");

@@ -6,6 +6,6 @@ const req = request(
   async (res) => {
     const buffer = await consumers.json(res);
     console.log(buffer);
-  }
+  },
 );
 req.end();

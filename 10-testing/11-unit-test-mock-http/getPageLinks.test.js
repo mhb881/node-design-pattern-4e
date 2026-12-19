@@ -48,7 +48,7 @@ suite("getPageLinks", { concurrency: true, timeout: 500 }, () => {
         "https://loige.co/blog",
         "https://loige.co/speaking",
         "https://loige.co/about",
-      ])
+      ]),
     );
   });
 
@@ -89,7 +89,7 @@ suite("getPageLinks", { concurrency: true, timeout: 500 }, () => {
         "https://loige.co/blog",
         "https://loige.co/speaking",
         "https://loige.co/about",
-      ])
+      ]),
     );
   });
 });

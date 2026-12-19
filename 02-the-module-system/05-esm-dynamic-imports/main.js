@@ -7,7 +7,7 @@ if (!selectedLanguage) {
     `Please specify a language
     
     Usage: node ${process.argv[1]} <language_code>
-    Supported languages: ${SUPPORTED_LANGUAGES.join(", ")}`
+    Supported languages: ${SUPPORTED_LANGUAGES.join(", ")}`,
   );
   process.exit(1);
 }

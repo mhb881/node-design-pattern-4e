@@ -22,7 +22,7 @@ export class LazyPromise extends Promise {
       this.#promise = new Promise(this.#executor);
       this.#promise.then(
         (v) => this.#resolve(v),
-        (e) => this.#reject(e)
+        (e) => this.#reject(e),
       );
     }
   }

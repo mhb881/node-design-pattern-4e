@@ -12,7 +12,7 @@ const [, , chapter, exampleName, exampleDescription] = process.argv;
 
 if (!(chapter && exampleName && exampleDescription)) {
   console.error(
-    "Usage: node utils/create-example.js <chapter> <exampleName> <exampleDescription>"
+    "Usage: node utils/create-example.js <chapter> <exampleName> <exampleDescription>",
   );
   process.exit(1);
 }
@@ -67,6 +67,6 @@ const PACKAGE_JSON_CONTENT = {
 };
 await writeFile(
   PACKAGE_JSON_PATH,
-  JSON.stringify(PACKAGE_JSON_CONTENT, null, 2)
+  JSON.stringify(PACKAGE_JSON_CONTENT, null, 2),
 );
 console.log(`Created file: ${PACKAGE_JSON_PATH}`);

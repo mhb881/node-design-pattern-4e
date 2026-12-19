@@ -20,7 +20,7 @@ channel.consume(
     console.log(`From queue: ${content}`);
     broadcast(Buffer.from(content));
   },
-  { noAck: true }
+  { noAck: true },
 );
 
 // serve static files
@@ -40,8 +40,8 @@ wss.on("connection", async (client) => {
         JSON.stringify({
           text: msg.toString(),
           timestamp: Date.now(),
-        })
-      )
+        }),
+      ),
     );
   });
 

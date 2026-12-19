@@ -10,7 +10,7 @@ export async function reserveSeat(db, eventId, userId) {
 
   const existing = await db.query(
     "SELECT COUNT(*) AS count FROM reservations WHERE eventId = ?",
-    [eventId]
+    [eventId],
   );
 
   if (existing[0].count >= event.totalSeats) {
@@ -21,7 +21,7 @@ export async function reserveSeat(db, eventId, userId) {
 
   await db.query(
     "INSERT INTO reservations (id, eventId, userId) VALUES (?, ?, ?)",
-    [reservationId, eventId, userId]
+    [reservationId, eventId, userId],
   );
 
   return reservationId;

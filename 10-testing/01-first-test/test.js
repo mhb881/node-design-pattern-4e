@@ -17,6 +17,6 @@ const expectedTotal = 7; // (2 * 2) + (3 * 1) = 7
 equal(
   result,
   expectedTotal,
-  `Expected total to be ${expectedTotal}, but got ${result}`
+  `Expected total to be ${expectedTotal}, but got ${result}`,
 );
 console.log("Test passed!");

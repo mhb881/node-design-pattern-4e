@@ -5,7 +5,7 @@ import { ProcessPool } from "./processPool.js";
 const workerFile = join(
   import.meta.dirname,
   "workers",
-  "subsetSumProcessWorker.js"
+  "subsetSumProcessWorker.js",
 );
 const workers = new ProcessPool(workerFile, 2);
 

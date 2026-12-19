@@ -5,7 +5,7 @@ import { ThreadPool } from "./threadPool.js";
 const workerFile = join(
   import.meta.dirname,
   "workers",
-  "subsetSumThreadWorker.js"
+  "subsetSumThreadWorker.js",
 );
 const workers = new ThreadPool(workerFile, 2);
 

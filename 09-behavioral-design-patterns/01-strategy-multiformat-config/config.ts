@@ -14,7 +14,7 @@ export class Config {
   async load(filePath: string): Promise<void> {
     console.log(`Deserializing from ${filePath}`);
     this.data = this.formatStrategy.deserialize(
-      await readFile(filePath, "utf-8")
+      await readFile(filePath, "utf-8"),
     );
   }
 

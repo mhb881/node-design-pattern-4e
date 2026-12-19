@@ -14,7 +14,7 @@ setInterval(() => {
       client: clientId,
       mem: process.memoryUsage(),
     }),
-    "utf-8"
+    "utf-8",
   );
   // creates a 4-byte buffer to store the message length
   const messageLength = Buffer.alloc(4);

@@ -18,7 +18,7 @@ export function concatFiles(dest, files) {
             // propagates correct completion
             src.on("end", done);
           },
-        })
+        }),
       )
       .on("error", (err) => {
         destStream.end();
