@@ -1,0 +1,31 @@
+// logger.ts
+
+// exports a function as `log`
+export function log(message: string) {
+  console.log(message);
+}
+
+// exports a constant as `DEFAULT_LEVEL`
+export const DEFAULT_LEVEL = "info";
+
+// exports an object as `LEVELS`
+export const LEVELS = {
+  error: 0,
+  debug: 1,
+  warn: 2,
+  data: 3,
+  info: 4,
+  verbose: 5,
+};
+
+// exports a class as `Logger`
+export class Logger {
+  name: string;
+  constructor(name: string) {
+    this.name = name;
+  }
+
+  log(message: string) {
+    console.log(`[${this.name}] ${message}`);
+  }
+}
