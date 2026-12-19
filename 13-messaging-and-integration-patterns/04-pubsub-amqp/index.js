@@ -16,9 +16,9 @@ await channel.bindQueue(queue, "chat");
 channel.consume(
   queue,
   (msg) => {
-    msg = msg.content.toString();
-    console.log(`From queue: ${msg}`);
-    broadcast(Buffer.from(msg));
+    const content = msg.content.toString();
+    console.log(`From queue: ${content}`);
+    broadcast(Buffer.from(content));
   },
   { noAck: true }
 );

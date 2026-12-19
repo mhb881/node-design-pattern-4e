@@ -20,7 +20,8 @@
         "all": true,
         "noProcessEnv": "off",
         "useImportRestrictions": "off",
-        "noSecrets": "off"
+        "noSecrets": "off",
+        "useExplicitFunctionReturnType": "off"
       },
       "correctness": {
         "all": true,
