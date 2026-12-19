@@ -5,14 +5,14 @@ export async function getActiveVouchers(db, userId) {
        balance > 0 AND
        expiresAt > strftime('%FT%T:%fZ', 'now')`,
     [userId]
-  )
+  );
 
-  return vouchers
+  return vouchers;
 }
 
 export async function canPayWithVouchers(db, userId, amount) {
-  const vouchers = await getActiveVouchers(db, userId)
-  const availableBalance = vouchers.reduce((acc, v) => acc + v.balance, 0)
+  const vouchers = await getActiveVouchers(db, userId);
+  const availableBalance = vouchers.reduce((acc, v) => acc + v.balance, 0);
 
-  return availableBalance >= amount
+  return availableBalance >= amount;
 }

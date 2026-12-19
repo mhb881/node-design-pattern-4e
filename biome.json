@@ -67,10 +67,10 @@
   },
   "javascript": {
     "formatter": {
-      "semicolons": "asNeeded",
+      "semicolons": "always",
       "quoteProperties": "asNeeded",
-      "quoteStyle": "single",
-      "arrowParentheses": "asNeeded",
+      "quoteStyle": "double",
+      "arrowParentheses": "always",
       "trailingCommas": "es5",
       "bracketSpacing": true,
       "bracketSameLine": true
