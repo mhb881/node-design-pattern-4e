@@ -619,11 +619,15 @@ readFile('foo.txt', 'utf8', (err, data) => {
 })
 ```
 
-> 始终检查是否存在错误是一项最佳实践，否则在调试代码和排查潜在故障点时会困难得多。另一条需要牢记的重要惯例是：**错误对象必须始终是 `Error` 类的实例**。这意味着绝不应该把简单的字符串或数字当作错误对象来传递。
+> [!note]
+>
+> **始终检查是否存在错误是一项最佳实践**，否则在调试代码和排查潜在故障点时会困难得多。
+>
+> 另一条需要牢记的重要惯例是：**错误对象必须始终是 `Error` 类的实例**。这意味着绝不应该把简单的字符串或数字当作错误对象来传递。
 
 ---
 
-#### 传播错误
+#### 传播错误（Propagating errors）
 
 在同步的直接风格函数中，错误传播（error propagation）依靠大家熟知的 `throw` 语句完成，它会让错误沿着调用栈一路向上冒泡，直到被捕获：
 
@@ -631,7 +635,7 @@ readFile('foo.txt', 'utf8', (err, data) => {
 throw new Error('Something went wrong')
 ```
 
-而在异步 CPS 中，正确的错误传播方式是直接把错误传递给调用链中的下一个回调函数。典型模式如下：
+而在**异步 CPS** 中，正确的错误传播方式是**直接把错误传递给调用链中的下一个回调函数**。典型模式如下：
 
 ```js
 import { readFile } from 'node:fs'
@@ -657,17 +661,29 @@ function readJson(filename, callback) {
 }
 ```
 
-注意，这里我们既没有 `throw` 错误，也没有通过返回值返回错误。第一个可能出错的环节是 `readFile()` 操作：在其回调中，收到的第一个参数 `err` 代表读取指定文件时发生的错误。我们不抛出也不返回它，而是直接带着这个错误调用 `callback`，将其传播回 `readJson()` 的调用方。这里的 `return` 语句仅仅是为了提前终止当前函数的执行，而非返回某个特定值。
+注意，这里我们既没有 `throw` 错误，也没有通过返回值返回错误。
 
-下一个需要处理的潜在错误发生在调用 `JSON.parse()` 时。这是一个同步函数，因此如果我们试图解析非法的 JSON，它会采用传统的 `throw` 语句向调用方抛出错误。这意味着此处必须使用 `try/catch` 块来捕获异常。同样地，在 `catch` 分支中，我们调用 `callback(err)` 将错误传播给调用方，并用 `return` 终止函数执行。最后，如果一切顺利，就以 `null` 作为第一个参数调用 `callback`，表示没有发生错误。
+第一个可能出错的环节是 `readFile()` 操作：
+
+- 在其回调中，收到的第一个参数 `err` 代表读取指定文件时发生的错误。
+- 我们不抛出也不返回它，而是直接带着这个错误调用 `callback`，将其传播回 `readJson()` 的调用方。
+- 这里的 `return` 语句仅仅是为了提前终止当前函数的执行，而非返回某个特定值。
+
+下一个需要处理的潜在错误发生在调用 `JSON.parse()` 时。**这是一个同步函数**，因此如果我们试图解析非法的 JSON，它会采用传统的 `throw` 语句向调用方抛出错误。这意味着此处必须使用 `try/catch` 块来捕获异常。
+
+同样地，在 `catch` 分支中，我们调用 `callback(err)` 将错误传播给调用方，并用 `return` 终止函数执行。最后，如果一切顺利，就以 `null` 作为第一个参数调用 `callback`，表示没有发生错误。
 
 还有一点值得留意：我们刻意**避免在 `try` 块内部调用 `callback`**。因为如果把 `callback` 放进 `try` 块，回调函数自身执行时抛出的任何错误也会被这个 `catch` 捕获，这通常并不是我们想要的行为。
 
-#### 避免未捕获异常
+---
 
-有时，异步函数的回调内部可能会抛出错误且未被捕获。比如，如果我们忘了用 `try...catch` 包裹 `JSON.parse()`，而函数恰好在运行时解析了一段非法的 JSON，就会出现这种情况。
+#### 避免未捕获异常（Avoiding uncaught exceptions）
 
-在异步回调内部抛出错误，会导致该错误一路向上直达事件循环，因此它永远不会被传播给下一个回调函数。在 Node.js 中，这属于不可恢复的状态，应用程序会直接以非零退出码（exit code）**终止运行**，并将堆栈跟踪（stack trace）打印到 `stderr`（标准错误输出）。
+有时，**异步函数的回调内部可能会抛出错误且未被捕获**。比如，如果我们忘了用 `try...catch` 包裹 `JSON.parse()`，而函数恰好在运行时解析了一段非法的 JSON，就会出现这种情况。
+
+**在异步回调内部抛出错误，会导致该错误一路向上直达事件循环，因此它永远不会被传播给下一个回调函数**。
+
+在 Node.js 中，这属于**不可恢复的状态**，应用程序会直接以非零退出码（exit code）**终止运行**，并将堆栈跟踪（stack trace）打印到 `stderr`（标准错误输出）。
 
 为了直观地看到这一现象，我们把前面定义的 `readJson()` 中包裹 `JSON.parse()` 的 `try...catch` 块去掉：
 
@@ -688,7 +704,7 @@ function readJsonThrows(filename, callback) {
 readJsonThrows('invalid_json.json', (err) => console.error(err))
 ```
 
-尽管我们传入了一个本应能够处理错误的回调函数，但由于 `readJsonThrows()` 的实现并没有把错误传给回调，而是直接抛出了异常，程序最终会被强制中止，并在控制台打印出类似下面这样的堆栈跟踪：
+尽管我们传入了一个本应能够处理错误的回调函数，但由于 `readJsonThrows()` 的实现并没有把错误传给回调，而是直接抛出了异常，**程序最终会被强制中止**，并在控制台打印出类似下面这样的**堆栈跟踪**：
 
 ```text
 SyntaxError: Unexpected token h in JSON at position 1
@@ -697,9 +713,14 @@ SyntaxError: Unexpected token h in JSON at position 1
     at FSReqCallback.readFileAfterClose [as oncomplete] (internal/fs/read/context.js:68:3)
 ```
 
-如果你从下往上看这段堆栈跟踪，会发现它始于内置的 `fs` 模块内部，具体位置正是底层原生 API 完成文件读取并通过事件循环将结果返回给 `fs.readFile()` 的那一刻。这清楚地表明：异常从我们的回调出发，沿着调用栈一路向上，径直冲进了事件循环，最终在那里被捕获并输出到了控制台。
+如果你从下往上看这段堆栈跟踪，会发现它**始于**内置的 `fs` 模块内部，具体位置正是底层原生 API 完成文件读取并通过事件循环将结果返回给 `fs.readFile()` 的那一刻。
 
-这同时意味着，用 `try...catch` 块包裹 `readJsonThrows()` 的调用并不能帮我们捕获这个错误，因为 `try...catch` 所在的调用栈与回调函数执行时的调用栈根本不是同一个。下面这段代码展示的就是这种**反模式（anti-pattern）**：
+这清楚地表明：
+
+- **异常从我们的回调出发，沿着调用栈一路向上，径直冲进了事件循环，最终在那里被捕获并输出到了控制台**。
+- 这同时意味着，用 `try...catch` 块包裹 `readJsonThrows()` 的调用并不能帮我们捕获这个错误，**因为 `try...catch` 所在的调用栈与回调函数执行时的调用栈根本不是同一个**。
+
+下面这段代码展示的就是这种**反模式（anti-pattern）**：
 
 ```js
 try {
@@ -709,9 +730,11 @@ try {
 }
 ```
 
-上面的 `catch` 语句永远不会收到 JSON 解析错误，因为错误只会沿着它被抛出时所处的调用栈向上传播——也就是传播到事件循环中，而不会回到当初发起该异步操作的函数里。
+上面的 `catch` 语句永远不会收到 JSON 解析错误，因为**错误只会沿着它被抛出时所处的调用栈向上传播**——也就是传播到事件循环中，而**不会回到当初发起该异步操作的函数里**。
 
-如前所述，一旦异常抵达事件循环，应用程序就会中止。不过，在进程彻底退出之前，我们仍然有机会做一些清理或日志记录工作。实际上，当异常落入事件循环时，Node.js 会在退出进程之前触发一个名为 **`uncaughtException`** 的特殊事件。下面是一段示例用法：
+如前所述，一旦异常抵达事件循环，应用程序就会中止。不过，在进程彻底退出之前，我们仍然有机会做一些清理或日志记录工作。
+
+实际上，当异常落入事件循环时，Node.js 会在退出进程之前触发一个名为 **`uncaughtException`** 的特殊事件。下面是一段示例用法：
 
 ```js
 process.on('uncaughtException', (err) => {
@@ -723,7 +746,13 @@ process.on('uncaughtException', (err) => {
 })
 ```
 
-必须深刻理解一点：未捕获异常（uncaught exception）**会让应用程序陷入一种无法保证一致性的状态，进而引发难以预料的问题。例如，此时可能还有未完成的 I/O 请求正在运行，或者某些闭包的状态已经变得不一致。正因如此，业界始终建议（尤其是在生产环境中）：** **收到未捕获异常后，绝不要让应用继续运行**。
+> [!tip]
+>
+> 如果只是想在进程因未捕获异常崩溃前记录日志或上报监控、同时不希望意外阻止 Node.js 默认的崩溃退出行为，现代 Node.js 还提供了 `process.on('uncaughtExceptionMonitor', ...)` 事件，它在记录完日志后仍会按默认机制终止进程，避免因忘记写 `process.exit(1)` 而让进程带病运行。
+
+必须深刻理解一点：**未捕获异常（uncaught exception）会让应用程序陷入一种无法保证一致性的状态，进而引发难以预料的问题**。✨✨
+
+例如，此时可能还有未完成的 I/O 请求正在运行，或者某些闭包的状态已经变得不一致。正因如此，业界始终建议（尤其是在生产环境中）：**收到未捕获异常后，绝不要让应用继续运行**。
 
 相反，进程应当在执行完必要的清理任务（可选）后立即退出，理想情况下再由**监控进程（supervising process）**负责重启应用。这也被称为**快速失败（fail-fast）策略**，是 Node.js 中推荐的实践方式，我们将在第 12 章《Scalability and Architectural Patterns》中对此展开更详细的讨论。
 
@@ -731,10 +760,446 @@ process.on('uncaughtException', (err) => {
 
 ---
 
-#### 补充与勘误
+### 观察者模式（Observer pattern）
 
-1. **排版修复**：已恢复各段代码的缩进，并修复了堆栈跟踪中因 PDF 换行产生的路径断裂（`(internal/fs/read/context.js: 68:3)` 还原为 `(internal/fs/read/context.js:68:3)`）。
-2. **实践补充（`uncaughtExceptionMonitor`）**：如果只是想在进程因未捕获异常崩溃前记录日志或上报监控、同时不希望意外阻止 Node.js 默认的崩溃退出行为，现代 Node.js 还提供了 `process.on('uncaughtExceptionMonitor', ...)` 事件，它在记录完日志后仍会按默认机制终止进程，避免因忘记写 `process.exit(1)` 而让进程带病运行。
+观察者模式是 Node.js 中另一个重要且基础的设计模式。它与 **Reactor 模式（Reactor Pattern）** 和 **回调函数（Callbacks）** 一起，构成了掌握 Node.js 异步编程不可或缺的基础。
+
+观察者模式非常适合描述 Node.js 的响应式特征（Reactive Nature），也是对回调函数的一种理想补充。
+
+它的正式定义如下：
+
+> [!note]
+>
+> **观察者模式**定义了一个称为**主题（subject）**的对象，当该对象的**状态（state）**发生变化时，它可以通知一组**观察者（observer）**（或称为**监听器（listener）**）。
+
+观察者模式与回调模式（Callback Pattern）的主要区别在于：
+
+- **观察者模式**：一个主题可以通知多个观察者。
+- **回调模式**：传统的 CPS（Continuation-Passing Style，续延传递风格）回调通常**只会将执行结果传递给一个监听者，也就是回调函数本身**。
+
+---
+
+#### EventEmitter
+
+在传统的**面向对象编程（object-oriented programming）**中，观察者模式需要**接口（interface）**、**具体类（concrete class）**以及相应的类**层次结构（hierarchy）**。
+
+而在 Node.js 中，这一切都简单得多：观察者模式已经内置于核心之中，通过 **`EventEmitter` 类**即可使用。
+
+`EventEmitter` 类允许我们将一个或多个函数注册为**监听器（Listener）**，当特定事件类型（event type）被触发时，这些函数就会被调用。
+
+图 3.2 直观地展示了这一概念：
+
+![image-20261219221714630](./03-callbacks-and-events-part1.assets/image-20261219221714630.png)
+
+> 图 3.2：监听器从 `EventEmitter` 接收事件
+>
+
+`EventEmitter` 由核心模块 **`node:events`** 导出。下面的代码展示了如何获取它的引用：
+
+```js
+import { EventEmitter } from 'node:events'
+const emitter = new EventEmitter()
+```
+
+`EventEmitter` 的核心方法如下：
+
+* `on(event, listener)`：为指定的事件类型（字符串）注册一个新的监听器（函数）。
+* `once(event, listener)`：注册一个新的监听器，该监听器会在事件**首次触发后被移除**。
+* `removeListener(event, listener)`：移除指定事件类型下的某个监听器。注意，该方法还有一个别名：`off(event, listener)`。
+* `removeAllListeners(event)`：移除指定事件类型下注册的所有监听器。
+* `emit(event, [arg1], [...])`：**触发**一个新事件，并提供额外的参数，这些参数会传递给相应的监听器。
+
+除了 `emit()` 返回布尔值之外，其他方法都会返回同一个 `EventEmitter` 实例，以支持**链式调用（chaining）**。
+
+> **`emit(event, [arg1], [...])` 并不返回 `EventEmitter` 实例，而是返回一个布尔值（`boolean`）**——如果该事件有已注册的监听器则返回 `true`，否则返回 `false`。
+>
+> `removeAllListeners(event)` 的 `event` 参数实际上是可选的；不传参数时会移除该实例上所有事件类型的全部监听器。
+
+监听器函数的签名（signature）为：
+
+```ts
+function([arg1], [...])
+```
+
+因此，监听器只需要接收普通参数即可，这些参数由 `emit()` 在触发事件时传入。
+
+现在已经可以看出，监听器与传统的 Node.js 回调之间存在很大差别：实际上，它的**第一个参数并不是错误（error）**，而可以是调用 `emit()` 时传入的任意数据。
+
+---
+
+#### 创建并使用 EventEmitter
+
+下面我们来看在实际开发中如何使用 `EventEmitter`。
+
+最简单的方式是创建一个新的 `EventEmitter` 实例，然后立即使用它。
+
+下面的代码定义了一个函数，它利用 `EventEmitter`，在一组文件中匹配到特定的**正则表达式（regular expression，regex）**时，实时通知它的**订阅者（subscriber）**：
+
+```js
+import { EventEmitter } from 'node:events'
+import { readFile } from 'node:fs'
+
+function findRegex(files, regex) {
+  const emitter = new EventEmitter()
+  for (const file of files) {
+    readFile(file, 'utf8', (err, content) => {
+      if (err) {
+        return emitter.emit('error', err)
+      }
+
+      emitter.emit('fileread', file)
+      const match = content.match(regex)
+      if (match) {
+        for (const elem of match) {
+          emitter.emit('found', file, elem)
+        }
+      }
+    })
+  }
+  return emitter
+}
+```
+
+上面定义的函数会返回一个 `EventEmitter` 实例，该实例会产生三种事件：
+
+* `fileread`：在读取文件时触发
+* `found`：在找到匹配项时触发
+* `error`：在读取文件过程中发生错误时触发
+
+接下来看看如何使用 `findRegex()` 函数：
+
+```js
+const files = [
+  new URL("fileA.txt", import.meta.url),
+  new URL("fileB.json", import.meta.url),
+];
+findRegex(files, /hello [\w.]+/)
+  .on("fileread", (file) => console.log(`${file} was read`))
+  .on("found", (file, match) => console.log(`Matched "${match}" in ${file}`))
+  .on("error", (err) => console.error(`Error emitted ${err.message}`));
+```
+
+在这段代码中，我们为 `findRegex()` 返回的 `EventEmitter` 所产生的三种事件类型分别注册了一个**监听器（listener）**。
+
+> [!note]
+>
+> 这个例子刻意保持了简单，目的是展示 `EventEmitter` 类的基本用法。不过，如果要将它用于生产环境，还有一些地方值得改进。
+>
+> 首先，当前实现会将所有文件的内容完整加载到内存中。如果文件较大，就可能占用大量内存，甚至导致内存耗尽，使程序崩溃。
+>
+> 第 6 章 **《使用 Streams 编程》（Coding with Streams）** 将介绍如何更可靠地处理这类情况。
+>
+> 此外，我们使用了一个简单的同步 `for...of` 循环来遍历文件，并为每个文件立即发起一次 `readFile()` 操作。这意味着所有文件的读取操作会同时启动。
+>
+> 如果需要处理的文件数量很多，这种方式可能给系统带来过大的负担，甚至超过系统允许打开的文件描述符（File Descriptors）数量限制。
+>
+> 更好的解决方案是采用**分批处理（Batches）**的方式读取文件，通过**有限并行执行模式（Limited Parallel Execution Pattern）**控制同时执行的任务数量。
+>
+> 这一模式将在第 4 章 **《使用回调函数的异步控制流模式》（Asynchronous Control Flow Patterns with Callbacks）** 中详细讨论。
+
+---
+
+#### 错误传递（Propagating Errors）
+
+与回调函数类似，当发生错误时，`EventEmitter` 不能直接抛出异常。通常的做法是触发一个名为 `error` 的特殊事件，并将一个 `Error` 对象作为参数传递给监听器。
+
+这正是前面定义的 `findRegex()` 函数所采用的方式。
+
+> [!note]
+>
+> `EventEmitter` 类对 `error` 事件有特殊处理：如果触发了 `error` 事件，却没有找到与之关联的监听器，Node.js 会自动抛出异常并退出应用程序。
+>
+> 因此，**建议始终为** `error` **事件注册监听器**。
+
+---
+
+#### 让任意对象都具备可观察能力（Making any object observable）
+
+在 Node.js 生态中，像上一个示例那样单独使用 `EventEmitter` 的情况其实很少见。更常见的做法是让其他类继承 `EventEmitter`。
+
+这样，任何类都可以继承 `EventEmitter` 的事件处理能力，从而成为一个**可观察对象（Observable Object）**。
+
+为了演示这种模式，我们尝试将前面 `findRegex()` 函数的功能封装到一个类中：
+
+```ts
+import { EventEmitter } from 'node:events'
+import { readFile } from 'node:fs'
+
+class FindRegex extends EventEmitter {
+  constructor(regex) {
+    super()
+    this.regex = regex
+    this.files = []
+  }
+
+  addFile(file) {
+    this.files.push(file)
+    return this
+  }
+
+  find() {
+    for (const file of this.files) {
+      readFile(file, 'utf8', (err, content) => {
+        if (err) {
+          return this.emit('error', err)
+        }
+
+        this.emit('fileread', file)
+
+        const match = content.match(this.regex)
+        if (match) {
+          for (const elem of match) {
+            this.emit('found', file, elem)
+          }
+        }
+      })
+    }
+
+    return this
+  }
+}
+```
+
+这段代码定义了一个 `FindRegex` 类，它继承自 `node:events` 模块中的 `EventEmitter` 类。
+
+构造函数通过调用 `super()` 初始化 `EventEmitter` 内部所需的状态。同时，构造函数接收一个 `regex` 参数，并创建一个用于存储文件路径的数组 `files`。
+
+这个类包含两个方法：`addFile()` 和 `find()`。
+
+- `addFile()`：将文件路径添加到 `files` 数组中，并返回当前 `FindRegex` 实例，以支持链式调用（chained call）。
+- `find()`：遍历 `files` 数组，使用 `readFile()` 读取每个文件的内容，然后调用 `match()`，根据构造函数传入的正则表达式在文件中查找匹配项。如果找到匹配项，就触发 `found` 事件，并将文件路径和匹配到的文本作为参数传递出去。
+
+下面是 `FindRegex` 类的使用示例：
+
+```ts
+const findRegexInstance = new FindRegex(/hello [\w.]+/)
+
+findRegexInstance
+  .addFile('fileA.txt')
+  .addFile('fileB.json')
+  .find()
+  .on('found', (file, match) =>
+    console.log(`Matched "${match}" in file ${file}`))
+  .on('error', err => console.error(`Error emitted ${err.message}`))
+```
+
+现在可以看到，`FindRegex` 对象同样提供了 `on()` 方法，因为它继承自 `EventEmitter`。
+
+这是 Node.js 生态系统中一种常见的设计模式。
+
+例如，Node.js 核心 HTTP 模块中的 `Server` 对象就继承自 `EventEmitter`，因此能够触发多种事件：
+
+- `request`：收到新的请求时触发。
+- `connection`：建立新的连接时触发。
+- `close`：服务器 Socket 关闭时触发。
+
+> 原文此处可能存在笔误：在 Node.js 核心 `http.Server`（继承自 `net.Server`）的 API 中，服务器关闭时触发的事件名实际为 `close`，而非原文所写的 `closed`。
+
+另一个继承 `EventEmitter` 的典型例子是 Node.js 的**流（stream）**。我们将在第 6 章（*Coding with Streams*）中对流进行更深入的分析。
+
+---
+
+#### 内存泄漏的风险（The Risk of Memory Leaks）
+
+内存泄漏（memory leak）是一种软件缺陷：不再需要的内存没有被释放，导致应用程序的内存占用无限增长。
+
+当我们订阅生命周期较长的可观察对象（Observable）时，必须特别注意：**监听器不再需要时，应及时取消订阅并移除监听器。**
+
+这样才能释放监听器作用域内所有对象占用的内存，防止内存泄漏。未释放的 `EventEmitter` 监听器，正是 Node.js（乃至整个 JavaScript 领域）中最主要的内存泄漏来源。
+
+例如，看下面这段代码：
+
+```js
+const thisTakesMemory = 'A big string....'
+
+const listener = () => {
+  console.log(thisTakesMemory)
+}
+
+emitter.on('an_event', listener)
+```
+
+变量 `thisTakesMemory` 被 `listener` 引用，因此，只要该监听器仍然被 `emitter` 持有，这块内存就会一直保留。
+
+只有在以下情况下，这块内存才有机会被释放：
+
+- 从 `emitter` 中移除该监听器。
+- `emitter` 本身被**垃圾回收（garbage collection）**。
+
+但是垃圾回收只有在没有任何活动引用指向它、使其变为不可达（unreachable）时才会发生。
+
+> [!tip]
+>
+> 你可以在 [nodejsdp.link/garbage-collection](https://nodejsdp.link/garbage-collection) 阅读关于 JavaScript 垃圾回收及可达性（reachability）概念的详细讲解。
+
+这意味着，**如果一个 `EventEmitter` 在应用程序的整个运行期间都保持可达，它的所有监听器也会一直保持可达，连带这些监听器引用的所有内存都无法释放**。
+
+举个例子，如果在每次收到 HTTP 请求时，我们都往一个“常驻”的 `EventEmitter` 上注册监听器，却从不释放，就会引发内存泄漏。
+
+应用占用的内存会不断增长——有时增长较慢，有时很快，但最终必然导致应用崩溃。
+
+在特定情况下，攻击者甚至可能利用这一点发起**拒绝服务攻击（Denial of Service，DoS）**。
+
+为避免这种危险情况，我们可以调用 `EventEmitter` 的 `removeListener()` 方法来释放监听器：
+
+```js
+emitter.removeListener('an_event', listener)
+```
+
+`EventEmitter` 内置了一套非常简单的机制，用于向开发者预警潜在的内存泄漏：**当某个事件**上注册的监听器数量超过特定阈值（默认为 10）时，`EventEmitter` 就会发出警告。
+
+不过，有时注册超过 10 个监听器完全是合理的，此时可以通过 `EventEmitter` 的 `setMaxListeners()` 方法调整这一上限。
+
+> [!tip]
+>
+> 如果只想监听某次事件，可以使用便捷方法 `once(event, listener)` 来替代 `on(event, listener)`，它会在首次接收到事件后自动注销该监听器。
+>
+> 但要注意：**如果指定的事件永远没有触发，这个监听器就永远不会被释放，同样会造成内存泄漏。**
+
+---
+
+#### 同步事件与异步事件（Synchronous and Asynchronous Events）
+
+与**回调（callback）**一样，相对于启动产出事件任务的时机，事件既可以**同步触发**，也可以**异步触发**。
+
+至关重要的一点是：**切勿在同一个 `EventEmitter` 中混用这两种方式**。更重要的是，绝对不要对同一种事件类型混用同步和异步代码来触发，以免引发前文“释放 Zalgo（Unleashing Zalgo）”一节中描述的同类问题。
+
+同步触发事件与异步触发事件的主要区别，在于**注册监听器的方式**。
+
+---
+
+##### 异步事件
+
+当事件是异步触发时，即便产出事件的任务已经启动，只要当前**调用栈（stack）**尚未将控制权交还给**事件循环（event loop）**，**我们依然可以注册新的监听器**。
+
+这是因为这些异步事件**保证**不会在事件循环的下一个周期**之前**触发。因此，只要当前调用栈尚未结束，我们就可以确保有机会注册监听器，不会错过事件。
+
+我们之前定义的 `FindRegex()` 类，正是在调用 `find()` 方法之后异步触发事件的，它会异步执行文件读取操作，并在读取完成后触发相应事件。
+
+正因如此，我们才能在调用 `find()` 之后再注册监听器，而不丢失任何事件，如下方代码所示：
+
+```js
+findRegexInstance
+  .addFile(...)
+  .find()
+  .on('found', ...)
+```
+
+---
+
+##### 同步事件
+
+相反，如果任务启动后以同步方式触发事件，就必须在启动任务**之前**注册好所有监听器，否则就会错过全部事件。
+
+为了看清这一过程，我们来修改前面定义的 `FindRegex` 类，将其 `find()` 方法改为同步实现：
+
+```js
+find() {
+  for (const file of this.files) {
+    let content
+    try {
+      content = readFileSync(file, 'utf8')
+    } catch (err) {
+      this.emit('error', err)
+      continue // 这里就是下面 AI 找出的问题
+    }
+    this.emit('fileread', file)
+    const match = content.match(this.regex)
+    if (match) {
+      for (const elem of match) {
+        this.emit('found', file, elem)
+      }
+    }
+  }
+  return this
+}
+```
+
+> [!warning]
+>
+> **原文代码此处可能存在问题**：在同步版 `find()` 的 `catch (err)` 块中，触发 `this.emit('error', err)` 后没有写 `continue` 或 `return`。
+>
+> 如果 `readFileSync` 抛出异常且外部监听了 `'error'` 事件（未导致进程直接崩溃），代码会继续向下执行 `this.emit('fileread', file)` 以及 `content.match(this.regex)`，此时 `content` 为 `undefined`，会进一步抛出 `TypeError`。
+
+现在，我们试着在启动 `find()` 任务之前注册一个监听器，在之后再注册第二个监听器，看看会发生什么：
+
+```js
+const findRegexSyncInstance = new FindRegexSync(/hello [\w.]+/)
+findRegexSyncInstance
+  .addFile('fileA.txt')
+  .addFile('fileB.json')
+  // this listener is invoked
+  .on('found', (file, match) =>
+    console.log(`[Before] Matched "${match}"`))
+  .find()
+  // this listener is never invoked
+  .on('found', (file, match) => console.log(`[After] Matched "${match}"`))
+```
+
+不出所料，在调用 `find()` 任务之后注册的监听器根本不会被调用；事实上，上述代码的输出结果如下：
+
+```text
+[Before] Matched "hello world"
+[Before] Matched "hello Node.js"
+```
+
+虽然在极少数情况下，以同步方式触发事件确实合理，但 **`EventEmitter` 的本质就在于它处理异步事件的能力**。
+
+绝大多数时候，**同步触发事件都是一个明显的信号**：要么我们根本不需要 `EventEmitter`，要么同一个可观察对象在别处正以异步方式触发另一个事件，从而可能引发类似 Zalgo 的隐患。
+
+> [!tip]
+>
+> 可以使用 `process.nextTick()` 来延迟同步事件的触发，从而保证事件以异步方式发出。
+
+---
+
+### EventEmitter 与回调的对比
+
+设计异步 API 时，一个常见的问题是该选用 `EventEmitter` 还是回调。
+
+一条简单的经验法则是：
+
+- **使用回调函数**：需要**异步返回结果**时用回调；
+- **使用事件**：需要**通知某件事已经发生，并把是否处理的决定权留给调用方（consumer）时用事件**，即由 API 的使用者自行决定是否处理该事件。
+
+之所以容易混淆，是因为这两种方式在实践中非常相似，往往能实现相同的效果。举个例子，我们来对比下面两段不同的代码。
+
+第一段展示了基于事件的 API：
+
+```javascript
+import { EventEmitter } from 'node:events'
+function helloEvents () {
+  const eventEmitter = new EventEmitter()
+  setTimeout(() => eventEmitter.emit('complete', 'hello world'), 100)
+  return eventEmitter
+}
+helloEvents().on('complete', message => console.log(message))
+
+```
+
+第二段展示了回调的用法：
+
+```javascript
+function helloCallback (cb) {
+  setTimeout(() => cb(null, 'hello world'), 100)
+}
+helloCallback((_err, message) => console.log(message))
+
+```
+
+从功能上看，`helloEvents()` 和 `helloCallback()` 可以视为等价。两者都通过 `setTimeout()` 模拟延迟，随后产出一个结果（本例中为字符串 `hello world`）。它们的区别在于通知定时完成的方式：`helloEvents()` 通过事件发出信号，而 `helloCallback()` 依赖回调。这两种方式的核心差异，体现在**可读性、语义表达，以及实现和调用所需的代码量**上。
+
+虽然在两者之间做选择并没有死板的规定，但以下几条建议可以帮你做出判断：
+
+- **需要支持多种不同类型的事件时，回调会显得受限。** 你固然可以把事件类型作为参数传给回调，或者为每种事件单独传入一个回调，但这样做往往会导致 API 不够优雅。在这种情况下，`EventEmitter` 能提供更清晰的接口和更简洁的代码。
+- **当事件可能发生多次，或者根本不会发生时，应选用 `EventEmitter`。** 无论成功还是失败，回调通常都被预期只执行一次。如果某个事件可能反复出现，把它当作需要传递的通知，比当作需要返回的结果更为合适。
+- **`EventEmitter` 允许为同一个事件注册多个监听器。** 这种灵活性在某些场景下非常有用。
+
+
+
+
+
+
 
 
 
