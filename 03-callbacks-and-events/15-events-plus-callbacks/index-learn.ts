@@ -1,5 +1,5 @@
-import { get } from "node:https";
 import { EventEmitter } from "node:events";
+import { get } from "node:https";
 
 type DownloadEvents = {
   progress: [downloaded: number, total: number];

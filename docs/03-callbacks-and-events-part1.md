@@ -1222,6 +1222,13 @@ helloCallback((_err, message) => console.log(message))
 2. **服务器响应（Server Response）**：服务器处理请求并返回响应。响应通常包含两部分：**响应头部（response head）**（包含状态码和响应头 headers）以及**响应体（response body）**（本例中即所下载文件的内容）。这同样是一个异步操作。
 3. **关闭连接（Closing the Connection）**：完整接收响应后，双方关闭连接，整个流程结束。此外，我们还需要考虑潜在的**错误情况**，例如无法建立连接，或者**服务器在传输中途断开响应**。
 
+   这里需要区分：
+
+   - **HTTP 请求／响应完成**：当前这次 HTTP 交换已经完成。
+   - **TCP 连接关闭**：底层网络连接被真正关闭。
+
+   两者并不等价。在 HTTP/1.1 中，可以通过持久连接（Persistent Connection，也称 Keep-Alive）让多个 HTTP 请求复用同一个 TCP 连接。
+
 下面我们来看看如何实现这一思路：
 
 ```javascript
@@ -1292,7 +1299,9 @@ const req = get(url, resp => {
 
 同时，初始化 `downloadedBytes` 计数器，用于记录已经下载的总字节数。
 
-通过读取 `'Content-Length'` 响应头，我们可以获取预计接收的数据总字节数，并将其保存到 `fileSize` 中。
+通过读取 `'Content-Length'` 响应头，我们可以**获取预计接收**的数据总字节数，并将其保存到 `fileSize` 中。
+
+> **这段代码能够接收分块传输的数据，但当响应没有提供** `Content-Length` **时，就无法根据当前实现计算下载完成百分比。**
 
 **（5）监听响应过程中的错误**
 
@@ -1405,9 +1414,31 @@ db 00 84 00 04 04 04 04 04 04 04 04 04 04 06 06 05 06 06 08 07 07 07 07 08 0c 09
 >
 > 例如，一个函数可以返回同时包含 Promise 和 `EventEmitter` 的对象，调用者通过解构赋值分别获取它们：`{ promise, events } = foo()`。
 
+---
 
+#### 补充说明
 
+`req` **和** `resp` **都具有 EventEmitter 能力，但职责不同**。它们的实际类型和职责如下：
 
+| 对象   | 实际类型               | 主要职责                   |
+| ------ | ---------------------- | -------------------------- |
+| `req`  | `http.ClientRequest`   | 表示客户端发出的 HTTP 请求 |
+| `resp` | `http.IncomingMessage` | 表示服务器返回的 HTTP 响应 |
 
+其中：
 
+- `req` 继承自 `OutgoingMessage`，可以监听请求相关事件，例如 `'error'`、`'finish'`。
+- `resp` 继承自 `stream.Readable`，负责提供响应数据，例如可以监听 `'data'`、`'end'` 和 `'error'`。
+
+`req` **负责请求，**`resp` **负责响应数据的读取。**参考：[Node.js HTTPS 文档](https://nodejs.org/download/release/latest-v27.x/docs/api/https.html?utm_source=chatgpt.com)、[Node.js HTTP 文档](https://nodejs.org/api/http.html?utm_source=chatgpt.com)。
+
+---
+
+### 小结
+
+在本章中，我们首次从实践层面接触了异步代码的编写。我们认识了整个 Node.js 异步基础设施的两大支柱——**回调**与 **`EventEmitter`**，并深入探讨了它们的使**用场景、约定与模式**。同时，我们也剖析了处理异步代码时的常见陷阱，以及相应的规避方法。
+
+掌握本章内容，将为学习本书后续章节中更高级的异步技术铺平道路。
+
+在下一章中，我们将学习如何利用回调来处理复杂的**异步控制流（asynchronous control flow）**。
 
