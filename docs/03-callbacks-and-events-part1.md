@@ -1174,7 +1174,6 @@ function helloEvents () {
   return eventEmitter
 }
 helloEvents().on('complete', message => console.log(message))
-
 ```
 
 第二段展示了回调的用法：
@@ -1184,18 +1183,135 @@ function helloCallback (cb) {
   setTimeout(() => cb(null, 'hello world'), 100)
 }
 helloCallback((_err, message) => console.log(message))
-
 ```
 
-从功能上看，`helloEvents()` 和 `helloCallback()` 可以视为等价。两者都通过 `setTimeout()` 模拟延迟，随后产出一个结果（本例中为字符串 `hello world`）。它们的区别在于通知定时完成的方式：`helloEvents()` 通过事件发出信号，而 `helloCallback()` 依赖回调。这两种方式的核心差异，体现在**可读性、语义表达，以及实现和调用所需的代码量**上。
+从功能上看，`helloEvents()` 和 `helloCallback()` 可以视为等价。
+
+两者都通过 `setTimeout()` 模拟延迟，随后产出一个结果（本例中为字符串 `hello world`）。
+
+两者的区别在于**如何通知调用者操作已经完成**：
+
+- `helloEvents()` 使用事件发出通知。
+- `helloCallback()` 使用回调函数传递结果。
+
+这两种方式的核心差异，体现在**可读性、语义表达，以及实现和调用所需的代码量**上。
 
 虽然在两者之间做选择并没有死板的规定，但以下几条建议可以帮你做出判断：
 
-- **需要支持多种不同类型的事件时，回调会显得受限。** 你固然可以把事件类型作为参数传给回调，或者为每种事件单独传入一个回调，但这样做往往会导致 API 不够优雅。在这种情况下，`EventEmitter` 能提供更清晰的接口和更简洁的代码。
-- **当事件可能发生多次，或者根本不会发生时，应选用 `EventEmitter`。** 无论成功还是失败，回调通常都被预期只执行一次。如果某个事件可能反复出现，把它当作需要传递的通知，比当作需要返回的结果更为合适。
-- **`EventEmitter` 允许为同一个事件注册多个监听器。** 这种灵活性在某些场景下非常有用。
+1. **需要支持多种不同类型的事件时，回调会显得受限，优先考虑 EventEmitter。** 你固然可以把事件类型作为参数传给回调，或者为每种事件单独传入一个回调，但这样做往往会导致 API 不够优雅。在这种情况下，`EventEmitter` 能提供更清晰的接口和更简洁的代码。
+2. **当事件可能发生多次，或者根本不会发生时，应选用 `EventEmitter`。** 无论成功还是失败，回调通常都被预期只执行一次。如果某个事件可能反复出现，那么最好将它视为需要持续通知调用者的事件，而不是一个只需要返回一次的操作结果。
+3. **`EventEmitter` 允许为同一个事件注册多个监听器。** 这种灵活性在某些场景下非常有用。
 
+---
 
+### 结合回调与事件（Combining Callbacks and Events）
+
+在某些场景下，你可以将 `EventEmitter` 与回调结合使用。
+
+当你需要**用回调函数处理异步操作的最终结果**，同时又希望**在操作进行期间持续触发进度事件**时，这种模式会非常强大且实用。
+
+它可谓**两全其美**：既能实现**细粒度的事件追踪**，也能够通过回调函数传递最终结果。
+
+一个经典例子是从 URL 下载文件。我们可以设计一个函数，在下载完成时通过回调函数通知调用者，同时返回一个 `EventEmitter` 实例，用于跟踪下载进度。
+
+这样就能在屏幕上实时展示诸如完成百分比之类的更新信息。
+
+在深入代码之前，需要注意我们将构建一个遵循**请求／响应（request/response）流程**的 HTTPS 客户端。其主要步骤拆解如下：
+
+1. **客户端请求（Client Request）**：客户端向服务器发送请求，指定请求方法（本例中为 `GET`）和路径（URL 中位于协议和域名之后的部分）。由于多字节数据是通过网络**逐步**传输的，这是一个异步操作。
+2. **服务器响应（Server Response）**：服务器处理请求并返回响应。响应通常包含两部分：**响应头部（response head）**（包含状态码和响应头 headers）以及**响应体（response body）**（本例中即所下载文件的内容）。这同样是一个异步操作。
+3. **关闭连接（Closing the Connection）**：完整接收响应后，双方关闭连接，整个流程结束。此外，我们还需要考虑潜在的**错误情况**，例如无法建立连接，或者**服务器在传输中途断开响应**。
+
+下面我们来看看如何实现这一思路：
+
+```javascript
+import { EventEmitter } from 'node:events'
+import { get } from 'node:https'
+
+function download(url, cb) { // 1
+  const eventEmitter = new EventEmitter() // 2
+  const req = get(url, resp => { // 3
+    const chunks = [] // 4
+    let downloadedBytes = 0
+    const fileSize = Number.parseInt(resp.headers['content-length'], 10)
+    resp
+      .on('error', err => { // 5
+        cb(err)
+      })
+      .on('data', chunk => { // 6
+        chunks.push(chunk)
+        downloadedBytes += chunk.length
+        eventEmitter.emit('progress', downloadedBytes, fileSize)
+      })
+      .on('end', () => { // 7
+        const data = Buffer.concat(chunks)
+        cb(null, data)
+      })
+  })
+  req.on('error', err => { // 8
+    cb(err)
+  })
+  return eventEmitter // 9
+}
+
+```
+
+这段代码包含不少细节，我们按编号逐步拆解：
+
+1. `download()` 函数接收一个用于下载的 URL（`url`）和一个回调（`cb`），用于在下载完成或发生错误时处理结果。
+2. 函数内部创建一个新的 `EventEmitter` 实例，用于在下载过程中触发事件。
+3. 我们使用 Node.js 的核心模块 `node:https` 发起 HTTPS 请求，具体调用了其中的 `get` 函数（`const req = get(url, resp => { ... })`）。该函数会向指定 URL 发送 HTTPS 请求，并在服务器返回响应后开始处理。它返回一个**请求对象（`req`）**——这也是一个 `EventEmitter`，可用于追踪向服务器发送请求的进度。传入的回调则会接收一个**响应对象（`resp`）**，它同样是 `EventEmitter`，用于通知我们从服务器接收响应过程中的各类事件，包括错误（`'error'`）、收到新数据（`'data'`）以及传输完成（`'end'`）。
+4. 一旦服务器成功发回响应头，响应对象便会创建，此时我们就可以读取这些响应头。接着，我们初始化 `chunks` 数组来存放陆续收到的字节数据块，并初始化 `downloadedBytes` 计数器以累计已下载的总字节数。通过读取 `'Content-Length'` 响应头，我们可以得知响应预期的总字节数。
+5. 我们在响应对象上为 `'error'` 事件添加监听器，用来捕获接收响应体期间出现的任何问题。一旦出错，就通过回调将错误传回给调用方。
+6. 进度追踪借助 `'data'` 事件监听器实现，每收到一个数据块（chunk）就会触发一次。每个数据块都会被推入 `chunks` 数组，`downloadedBytes` 也会累加该数据块的大小。随后，`eventEmitter` 触发 `'progress'` 事件，并传入当前已下载的字节数和文件总大小，供外部计算并展示下载进度。
+7. 当响应体全部传输完毕时，`'end'` 事件触发。在事件处理函数中，我们调用 `Buffer.concat(chunks)` 将所有数据块拼接成一个完整的 `Buffer`（即完整的文件数据），同时调用 `cb(null, data)` 通知下载完成，并将下载好的数据返回给调用方。
+8. 如果在请求阶段发生错误，就会触发 `req.on('error', err => { ... })` 监听器，并将错误传入回调。这让我们能够捕获并向外传递请求阶段的异常。
+9. 函数最后返回 `eventEmitter`，让调用方可以监听 `'progress'` 事件以追踪下载进度。
+
+虽然细节不少，现在来看看如何调用这个新的 `download()` 函数：
+
+```javascript
+download(
+  'https:somefile.zip',
+  (err, data) => {
+    if (err) {
+      return console.error(`Download failed: ${err.message}`)
+    }
+    console.log('Download completed', data)
+  }
+).on('progress', (downloaded, total) => {
+  console.log(
+    `${downloaded}/${total} ` +
+    `(${((downloaded / total) * 100).toFixed(2)}%)`
+  )
+})
+
+```
+
+它的工作方式如下：
+
+- **调用 `download()`**：传入要下载的文件 URL 和一个回调函数。该回调负责处理最终结果——要么拿到包含下载数据的 `Buffer`，要么收到一个错误对象。
+- **监听进度事件**：我们还可以按需挂载 `'progress'` 事件监听器，打印目前已下载的数据量以及完成百分比。当下载耗时较长时，这能为用户提供良好的进度反馈。
+
+实时进度更新与最终结果的示例输出如下：
+
+```text
+280/127454 (0.22%)
+1649/127454 (1.29%)
+…
+126747/127454 (99.45%)
+127454/127454 (100.00%)
+Download completed <Buffer ff d8 ff e0 00 10 4a 46 49 46 00 01 01 00 00 01 00 01 00 00 ff
+db 00 84 00 04 04 04 04 04 04 04 04 04 04 06 06 05 06 06 08 07 07 07 07 08 0c 09 09
+09 ... 127404 more bytes>
+
+```
+
+> 请注意，上述实现仅用于演示，**并不适合直接用于生产环境**。为了聚焦于“回调结合 `EventEmitter`”这一模式，代码做了大量简化，缺少多项关键功能：它没有处理**分块传输（chunked transfer）**、**重定向（redirect）**或普通 HTTP 请求，而且将所有数据全部缓存在单个 `Buffer` 中，下载大文件时容易引发内存问题；同时它也缺少对 HTTP 状态码的错误处理，不支持**断点续传（download resumption）**或重试机制。在生产场景下，建议选用更完善的抽象或库，例如内置的 `fetch`，或 `axios`（`nodejsdp.link/axios`）等第三方方案——它们提供更高级的特性和更健壮的错误处理，更适合真实世界的应用。
+
+这个例子充分展示了回调与 `EventEmitter` 结合使用的威力。核心要点在于：当你需要管理耗时较长的任务，且既要处理最终完成状态、又要追踪实时进度时，这种模式尤为适用。它同样可以广泛应用于其他实际场景，包括文件上传、数据处理流水线、数据库备份与迁移、端口扫描、暴力破解工具等。有意思的是，`node:https` 模块中的 `get()` 函数本身就采用了这种模式：它通过回调提供对响应的访问，同时返回一个 `EventEmitter` 来监控进行中的请求。
+
+> 尽管在 Node.js 生态中，结合回调与事件发射器的做法十分常见，但这一模式正逐渐被 **Promise 与异步迭代器（async iterator）的组合**所取代。我们将在第 9 章“行为型设计模式（Behavioral Design Patterns）”中深入探讨这些现代方案。此外，你也可以将事件发射器与 Promise 等其他异步机制结合使用，例如让函数返回一个同时包含 Promise 和 `EventEmitter` 的对象，供调用方直接解构使用：`{ promise, events } = foo()`。
 
 
 

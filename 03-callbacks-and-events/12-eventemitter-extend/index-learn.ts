@@ -1,6 +1,5 @@
 import EventEmitter from "node:events";
 import { readFile } from "node:fs";
-import { Server } from "node:http";
 
 type FindRegexEvents = {
   fileread: [file: string | URL];
